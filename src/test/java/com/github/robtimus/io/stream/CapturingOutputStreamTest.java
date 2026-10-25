@@ -33,20 +33,20 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.servlet.DispatcherType;
-import javax.servlet.Servlet;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.Servlet;
 import org.apache.commons.io.output.BrokenOutputStream;
+import org.eclipse.jetty.client.ContentResponse;
 import org.eclipse.jetty.client.HttpClient;
-import org.eclipse.jetty.client.api.ContentResponse;
-import org.eclipse.jetty.client.util.StringContentProvider;
+import org.eclipse.jetty.client.StringRequestContent;
+import org.eclipse.jetty.ee11.servlet.FilterHolder;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.servlet.ServletHolder;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
-import org.eclipse.jetty.servlet.FilterHolder;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import org.glassfish.jersey.servlet.ServletContainer;
 import org.jboss.resteasy.plugins.server.servlet.HttpServletDispatcher;
@@ -425,7 +425,7 @@ class CapturingOutputStreamTest extends TestBase {
         class Jersey extends JAXRSTest {
 
             Jersey() {
-                super(ServletContainer::new, Collections.singletonMap("javax.ws.rs.Application", TestApplication.class.getName()));
+                super(ServletContainer::new, Collections.singletonMap("jakarta.ws.rs.Application", TestApplication.class.getName()));
             }
         }
 
@@ -433,7 +433,7 @@ class CapturingOutputStreamTest extends TestBase {
         class RESTEasy extends JAXRSTest {
 
             RESTEasy() {
-                super(HttpServletDispatcher::new, Collections.singletonMap("javax.ws.rs.Application", TestApplication.class.getName()));
+                super(HttpServletDispatcher::new, Collections.singletonMap("jakarta.ws.rs.Application", TestApplication.class.getName()));
             }
         }
     }
@@ -469,10 +469,11 @@ class CapturingOutputStreamTest extends TestBase {
             serverConnector = new ServerConnector(server, new HttpConnectionFactory(configuration));
             server.addConnector(serverConnector);
 
-            ServletContextHandler appContext = new ServletContextHandler(server, "/", true, false);
+            ServletContextHandler appContext = new ServletContextHandler("/", true, false);
             ServletHolder servletHolder = new ServletHolder(servletFactory.get());
             servletHolder.setInitParameters(initParameters);
             appContext.addServlet(servletHolder, "/*");
+            server.setHandler(appContext);
 
             testFilter = new TestFilter();
             FilterHolder filterHolder = new FilterHolder(testFilter);
@@ -508,7 +509,7 @@ class CapturingOutputStreamTest extends TestBase {
             ContentResponse response = assertDoesNotThrow(() -> client.newRequest("localhost", serverConnector.getLocalPort())
                     .path("/echo")
                     .method(HttpMethod.POST)
-                    .content(new StringContentProvider("application/json", "{\"value\":13}", StandardCharsets.UTF_8))
+                    .body(new StringRequestContent("application/json", "{\"value\":13}", StandardCharsets.UTF_8))
                     //.timeout(5, TimeUnit.SECONDS)
                     .send());
             assertEquals(200, response.getStatus());
