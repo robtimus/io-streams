@@ -40,7 +40,6 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Spliterator;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -89,7 +88,7 @@ class MultiLineReaderTest {
         @DisplayName("stream()")
         void testStream() throws IOException {
             try (MultiLineReader reader = createReader()) {
-                List<Entry> entries = reader.entries().collect(Collectors.toList());
+                List<Entry> entries = reader.entries().toList();
                 assertEquals(Collections.emptyList(), entries);
             }
         }
@@ -130,10 +129,10 @@ class MultiLineReaderTest {
         @DisplayName("stream()")
         void testStream() throws IOException {
             try (MultiLineReader reader = createReader()) {
-                List<Entry> entries = reader.entries().collect(Collectors.toList());
+                List<Entry> entries = reader.entries().toList();
                 List<Entry> expected = lines.stream()
                         .map(l -> new Entry(Collections.singletonList(l)))
-                        .collect(Collectors.toList());
+                        .toList();
                 assertEquals(expected, entries);
             }
         }
@@ -177,7 +176,7 @@ class MultiLineReaderTest {
         @DisplayName("stream()")
         void testStream() throws IOException {
             try (MultiLineReader reader = createReader()) {
-                List<Entry> entries = reader.entries().collect(Collectors.toList());
+                List<Entry> entries = reader.entries().toList();
                 List<Entry> expected = Arrays.asList(
                         new Entry(lines.subList(0, 3)),
                         new Entry(lines.subList(3, 6)),
@@ -305,7 +304,7 @@ class MultiLineReaderTest {
         @DisplayName("lines()")
         void testLines() throws IOException {
             try (MultiLineReader reader = createReader()) {
-                List<Entry> entries = reader.entries().collect(Collectors.toList());
+                List<Entry> entries = reader.entries().toList();
                 assertThat(entries, hasSize(4));
                 assertLines(entries.get(0), lines.subList(0, 3));
                 assertLines(entries.get(1), lines.subList(3, 6));
@@ -456,7 +455,7 @@ class MultiLineReaderTest {
         @DisplayName("stream()")
         void testStream() {
             List<String> list = getEntry().stream()
-                    .collect(Collectors.toList());
+                    .toList();
             assertThat(list, contains("Entry1", "- Entry1.1", "- Entry1.2"));
         }
 
@@ -499,7 +498,7 @@ class MultiLineReaderTest {
             Entry unequalEntry1 = new Entry(Arrays.asList("Entry1", "- Entry1.1"));
             Entry unequalEntry2 = new Entry(Arrays.asList("Entry1", "- Entry1.1", "- Entry1.2", "- Entry1.3"));
 
-            Arguments[] arguments = new Arguments[] {
+            Arguments[] arguments = {
                     arguments(entry, entry, true),
                     arguments(entry, null, false),
                     arguments(entry, "string", false),

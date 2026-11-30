@@ -477,12 +477,12 @@ public final class TextPipe {
 
         @Override
         public void copyTo(int start, char[] cbuf, int off, int len) {
-            if (charSequence instanceof String) {
-                ((String) charSequence).getChars(start, start + len, cbuf, off);
-            } else if (charSequence instanceof StringBuilder) {
-                ((StringBuilder) charSequence).getChars(start, start + len, cbuf, off);
-            } else if (charSequence instanceof StringBuffer) {
-                ((StringBuffer) charSequence).getChars(start, start + len, cbuf, off);
+            if (charSequence instanceof String string) {
+                string.getChars(start, start + len, cbuf, off);
+            } else if (charSequence instanceof StringBuilder stringBuilder) {
+                stringBuilder.getChars(start, start + len, cbuf, off);
+            } else if (charSequence instanceof StringBuffer stringBuffer) {
+                stringBuffer.getChars(start, start + len, cbuf, off);
             } else {
                 for (int i = start, j = off, k = 0; k < len; i++, j++, k++) {
                     cbuf[j] = charSequence.charAt(i);
